@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Hide YouTube Comment Avatars",
+  "version": "1.0.0",
+  "description": "Hides 40×40 YouTube avatar images.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
