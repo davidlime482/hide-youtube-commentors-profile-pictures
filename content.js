@@ -121,7 +121,7 @@
       }
     });
 
-    // Scan and observe nested shadow roots.
+    // Scan and obsehrve nested shadow roots.
     root.querySelectorAll("*").forEach((el) => {
       if (el.shadowRoot) scan(el.shadowRoot);
     });
