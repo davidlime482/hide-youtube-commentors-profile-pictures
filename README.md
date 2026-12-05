@@ -4,7 +4,7 @@ Installation instructions are only for Chromium-based browsers (Chrome, Edge, Br
 
 ## Installation
 
-1. Download the zip from the [*Releases*](./releases) section.
+1. Download the zip from the [*Releases*](https://github.com/davidlime482/hide-youtube-commentors-profile-pictures/releases/) section.
 2. Extract the zip.
 3. Go to chrome://extensions in your browser and enable developer mode
 4. Drag and drop the extracted folder into the extension page or click *Load unpacked* and select the folder
