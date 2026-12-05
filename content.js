@@ -4,6 +4,12 @@
     "YTD-COMMENT-RENDERER"
   ]);
 
+  const liveChatTags = new Set([
+    "YT-LIVE-CHAT-TEXT-MESSAGE-RENDERER",
+    "YT-LIVE-CHAT-PAID-MESSAGE-RENDERER",
+    "YT-LIVE-CHAT-LEGACY-PAID-MESSAGE-RENDERER"
+  ]);
+
   const observedRoots = new WeakSet();
 
   function watch(root) {
@@ -62,6 +68,25 @@
   function scan(root) {
     watch(root);
 
+    // Hide live-chat avatars, but only inside live-chat message renderers.
+    root.querySelectorAll("#author-photo").forEach((avatar) => {
+      let node = avatar;
+
+      while (node) {
+        if (
+          node.nodeType === Node.ELEMENT_NODE &&
+          liveChatTags.has(node.tagName)
+        ) {
+          avatar.style.setProperty("display", "none", "important");
+          break;
+        }
+
+        const tree = node.getRootNode();
+        node = node.parentElement || tree.host || null;
+      }
+    });
+
+    // Hide comment avatars, except for comments with a Creator badge.
     root.querySelectorAll("img").forEach((img) => {
       const src = img.currentSrc || img.src || "";
 
@@ -96,6 +121,7 @@
       }
     });
 
+    // Scan and observe nested shadow roots.
     root.querySelectorAll("*").forEach((el) => {
       if (el.shadowRoot) scan(el.shadowRoot);
     });
