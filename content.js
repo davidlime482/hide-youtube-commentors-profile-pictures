@@ -4,33 +4,91 @@
     "YTD-COMMENT-RENDERER"
   ]);
 
+  const observedRoots = new WeakSet();
+
+  function watch(root) {
+    if (observedRoots.has(root)) return;
+    observedRoots.add(root);
+
+    new MutationObserver(() => scan(root)).observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["src", "width", "aria-label", "title", "id"]
+    });
+  }
+
+  function hasCreatorBadge(comment) {
+    const stack = [comment];
+
+    while (stack.length) {
+      const root = stack.pop();
+
+      for (const el of root.querySelectorAll("*")) {
+        if (el.shadowRoot) stack.push(el.shadowRoot);
+
+        if (
+          el.tagName === "YTD-AUTHOR-COMMENT-BADGE-RENDERER" ||
+          el.id === "author-comment-badge"
+        ) {
+          const parts = [
+            el.getAttribute("aria-label"),
+            el.getAttribute("title"),
+            el.textContent
+          ];
+
+          if (el.shadowRoot) {
+            parts.push(el.shadowRoot.textContent);
+            el.shadowRoot.querySelectorAll("[aria-label], [title]").forEach((child) => {
+              parts.push(
+                child.getAttribute("aria-label"),
+                child.getAttribute("title")
+              );
+            });
+          }
+
+          const label = parts.filter(Boolean).join(" ").toLowerCase();
+          if (label.includes("creator") || label.includes("channel owner")) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
   function scan(root) {
+    watch(root);
+
     root.querySelectorAll("img").forEach((img) => {
       const src = img.currentSrc || img.src || "";
+
       if (
         img.getAttribute("width") !== "40" ||
         !src.includes("yt3.ggpht.com")
-      ) return;
+      ) {
+        return;
+      }
 
       let node = img;
       let thumbnail = null;
 
       while (node) {
-        if (
-          node.nodeType === Node.ELEMENT_NODE &&
-          node.id === "author-thumbnail"
-        ) {
-          thumbnail = node;
-        }
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          if (node.id === "author-thumbnail") thumbnail = node;
 
-        if (
-          node.nodeType === Node.ELEMENT_NODE &&
-          commentTags.has(node.tagName)
-        ) {
-          if (thumbnail) {
-            thumbnail.style.setProperty("display", "none", "important");
+          if (commentTags.has(node.tagName)) {
+            if (thumbnail) {
+              if (hasCreatorBadge(node)) {
+                thumbnail.style.removeProperty("display");
+              } else {
+                thumbnail.style.setProperty("display", "none", "important");
+              }
+            }
+            break;
           }
-          break;
         }
 
         const tree = node.getRootNode();
@@ -43,5 +101,5 @@
     });
   }
 
-  setInterval(() => scan(document), 1000);
+  scan(document);
 })();
