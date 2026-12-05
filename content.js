@@ -7,7 +7,12 @@
   const liveChatTags = new Set([
     "YT-LIVE-CHAT-TEXT-MESSAGE-RENDERER",
     "YT-LIVE-CHAT-PAID-MESSAGE-RENDERER",
-    "YT-LIVE-CHAT-LEGACY-PAID-MESSAGE-RENDERER"
+    "YT-LIVE-CHAT-PAID-STICKER-RENDERER",
+    "YT-LIVE-CHAT-MEMBERSHIP-ITEM-RENDERER",
+    "YT-LIVE-CHAT-LEGACY-PAID-MESSAGE-RENDERER",
+    "YT-LIVE-CHAT-TICKER-PAID-MESSAGE-ITEM-RENDERER",
+    "YTD-SPONSORSHIPS-LIVE-CHAT-GIFT-PURCHASE-ANNOUNCEMENT-RENDERER",
+    "YTD-SPONSORSHIPS-LIVE-CHAT-GIFT-REDEMPTION-ANNOUNCEMENT-RENDERER"
   ]);
 
   const observedRoots = new WeakSet();
@@ -68,7 +73,7 @@
   function scan(root) {
     watch(root);
 
-    // Hide live-chat avatars, but only inside live-chat message renderers.
+    // Hide live-chat avatars inside message, donation, sticker, and membership renderers.
     root.querySelectorAll("#author-photo").forEach((avatar) => {
       let node = avatar;
 
